@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impianto Antighiaccio Aeromobili</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;600;700&family=Exo+2:ital,wght@0,200;0,400;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ice-blue: #a8d8f0;
+    --deep-blue: #020810;
+    --mid-blue: #060f22;
+    --accent-cyan: #00e5ff;
+    --accent-orange: #ff6b35;
+    --accent-yellow: #ffd700;
+    --text-bright: #e8f4fd;
+    --text-muted: #7aaccc;
+    --cold: #4fc3f7;
+    --danger: #ef5350;
+    --safe: #26a69a;
+    --panel-bg: rgba(4, 12, 30, 0.85);
+    --border-glow: rgba(0, 229, 255, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--deep-blue);
+    color: var(--text-bright);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ANIMATED BACKGROUND */
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 20% 20%, #040d1a 0%, #020810 60%),
+                radial-gradient(ellipse at 80% 80%, #03060f 0%, transparent 50%);
+  }
+
+  .snowflakes {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  }
+
+  .snowflake {
+    position: absolute; top: -20px; color: var(--ice-blue);
+    font-size: 1em; opacity: 0.15;
+    animation: snowfall linear infinite;
+  }
+
+  @keyframes snowfall {
+    to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+  }
+
+  .content { position: relative; z-index: 1; }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+    border-bottom: 1px solid var(--border-glow);
+  }
+
+  .header::after {
+    content: '';
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 200px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+  }
+
+  .title-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.4em;
+    color: var(--accent-cyan); text-transform: uppercase;
+    margin-bottom: 12px;
+    animation: fadeSlideDown 0.8s ease forwards;
+    opacity: 0;
+  }
+
+  .main-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    font-weight: 700; line-height: 1;
+    letter-spacing: 0.05em;
+    background: linear-gradient(135deg, #e8f4fd, var(--accent-cyan), #7aaccc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: fadeSlideDown 0.8s 0.2s ease forwards;
+    opacity: 0;
+  }
+
+  .subtitle {
+    margin-top: 14px;
+    font-size: 1rem; font-weight: 200; color: var(--text-muted);
+    letter-spacing: 0.15em;
+    animation: fadeSlideDown 0.8s 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 6px;
+    padding: 30px 20px 20px;
+    animation: fadeSlideDown 0.8s 0.6s ease forwards; opacity: 0;
+  }
+
+  .tab-btn {
+    font-family: 'Rajdhani', sans-serif; font-size: 0.8rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 8px 18px; border-radius: 2px;
+    border: 1px solid rgba(0,229,255,0.25);
+    background: transparent; color: var(--text-muted);
+    cursor: pointer; transition: all 0.3s ease;
+  }
+
+  .tab-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+  .tab-btn.active {
+    background: rgba(0,229,255,0.1); border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: 0 0 20px rgba(0,229,255,0.2), inset 0 0 15px rgba(0,229,255,0.05);
+  }
+
+  /* SECTIONS */
+  .section {
+    display: none; padding: 20px 20px 60px;
+    max-width: 1200px; margin: 0 auto;
+    animation: sectionReveal 0.5s ease forwards;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes sectionReveal {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 1.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent-cyan); margin-bottom: 30px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-glow);
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .section-title span.icon { font-size: 1.4rem; }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-glow);
+    border-radius: 4px; padding: 24px;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    backdrop-filter: blur(8px);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 20px rgba(0,229,255,0.1); }
+  .card:hover::before { opacity: 1; }
+
+  .card-icon { font-size: 2.2rem; margin-bottom: 12px; }
+  .card-title {
+    font-family: 'Rajdhani', sans-serif; font-weight: 600;
+    font-size: 1.1rem; letter-spacing: 0.08em;
+    color: var(--ice-blue); margin-bottom: 8px;
+  }
+
+  .card-text {
+    font-size: 0.88rem; line-height: 1.7;
+    color: var(--text-muted); font-weight: 200;
+  }
+
+  /* TEMPERATURE GAUGE */
+  .temp-gauge-section {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-glow);
+    border-radius: 4px; padding: 30px;
+    margin-bottom: 24px; backdrop-filter: blur(8px);
+  }
+
+  .gauge-title {
+    font-family: 'Rajdhani', sans-serif; font-size: 1rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 20px;
+  }
+
+  .temp-bar-container {
+    position: relative; height: 54px; border-radius: 4px;
+    overflow: hidden; background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .temp-bar-track {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg,
+      #1a237e 0%, #0d47a1 15%, #1976d2 28%, #4fc3f7 38%,
+      #00e5ff 50%, #ffd700 60%, #ff9800 72%, #ef5350 85%, #b71c1c 100%);
+  }
+
+  .temp-bar-danger {
+    position: absolute; left: 38%; right: 50%; top: 0; bottom: 0;
+    background: rgba(255,105,0,0.25);
+    border-left: 2px solid var(--accent-orange);
+    border-right: 2px solid var(--accent-orange);
+    animation: pulseZone 2s ease-in-out infinite;
+  }
+
+  @keyframes pulseZone {
+    0%,100% { background: rgba(255,105,0,0.15); }
+    50% { background: rgba(255,105,0,0.3); }
+  }
+
+  .temp-marker {
+    position: absolute; top: 0; bottom: 0;
+    width: 2px; background: rgba(255,255,255,0.6);
+  }
+
+  .temp-label {
+    position: absolute; top: -22px;
+    font-family: 'Rajdhani', sans-serif; font-size: 0.75rem;
+    transform: translateX(-50%); color: var(--text-bright);
+    letter-spacing: 0.05em;
+  }
+
+  .temp-labels {
+    display: flex; justify-content: space-between;
+    margin-top: 8px;
+    font-size: 0.72rem; color: var(--text-muted);
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .danger-label {
+    position: absolute; top: 50%; left: 44%; transform: translate(-50%, -50%);
+    font-family: 'Rajdhani', sans-serif; font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.1em; color: var(--accent-orange); white-space: nowrap;
+  }
+
+  /* ICE TYPES */
+  .ice-types {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    margin-top: 20px;
+  }
+
+  .ice-card {
+    border-radius: 4px; padding: 20px; text-align: center;
+    border: 1px solid; position: relative; overflow: hidden;
+    transition: transform 0.3s;
+  }
+
+  .ice-card:hover { transform: scale(1.03); }
+
+  .ice-vetroso {
+    border-color: rgba(79,195,247,0.4);
+    background: linear-gradient(135deg, rgba(79,195,247,0.08), rgba(13,34,68,0.9));
+  }
+
+  .ice-opaco {
+    border-color: rgba(189,189,189,0.4);
+    background: linear-gradient(135deg, rgba(189,189,189,0.08), rgba(13,34,68,0.9));
+  }
+
+  .ice-label {
+    font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; font-weight: 700;
+    letter-spacing: 0.1em; margin-bottom: 6px;
+  }
+
+  .ice-vetroso .ice-label { color: var(--cold); }
+  .ice-opaco .ice-label { color: #b0bec5; }
+
+  .ice-desc {
+    font-size: 0.82rem; color: var(--text-muted); line-height: 1.6;
+  }
+
+  .ice-crystal {
+    font-size: 2.5rem; margin-bottom: 8px;
+    display: block;
+    animation: rotate 8s linear infinite;
+  }
+
+  @keyframes rotate { to { transform: rotate(360deg); } }
+
+  /* PLANE SVG */
+  .plane-container {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-glow);
+    border-radius: 4px; padding: 30px;
+    margin-bottom: 24px; backdrop-filter: blur(8px);
+    text-align: center;
+  }
+
+  .plane-svg { width: 100%; max-width: 650px; height: auto; }
+
+  .hotspot {
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .hotspot circle {
+    transition: all 0.3s;
+  }
+
+  .hotspot:hover circle { r: 14; }
+
+  .hotspot-label {
+    font-family: 'Rajdhani', sans-serif; font-size: 11px;
+    fill: var(--ice-blue); font-weight: 600; letter-spacing: 0.05em;
+  }
+
+  /* SYSTEMS TIMELINE */
+  .systems-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .system-item {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-glow);
+    border-radius: 4px; padding: 20px 24px;
+    display: grid; grid-template-columns: 60px 1fr;
+    gap: 20px; align-items: center;
+    backdrop-filter: blur(8px);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .system-item:hover, .system-item.active {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 30px rgba(0,229,255,0.1);
+  }
+
+  .system-num {
+    font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700;
+    color: var(--accent-cyan); line-height: 1;
+    text-align: center;
+  }
+
+  .system-name {
+    font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; font-weight: 600;
+    color: var(--ice-blue); margin-bottom: 4px; letter-spacing: 0.06em;
+  }
+
+  .system-desc {
+    font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;
+  }
+
+  .system-badge {
+    display: inline-block; font-family: 'Rajdhani', sans-serif;
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 2px; margin-top: 6px;
+    border: 1px solid; font-weight: 600;
+  }
+
+  .badge-prevention {
+    color: var(--safe); border-color: var(--safe);
+    background: rgba(38,166,154,0.1);
+  }
+
+  .badge-removal {
+    color: var(--accent-orange); border-color: var(--accent-orange);
+    background: rgba(255,107,53,0.1);
+  }
+
+  /* EFFECTS GRID */
+  .effects-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+
+  .effect-item {
+    background: var(--panel-bg);
+    border: 1px solid rgba(239,83,80,0.3);
+    border-radius: 4px; padding: 18px;
+    backdrop-filter: blur(8px);
+    transition: all 0.3s;
+  }
+
+  .effect-item:hover {
+    border-color: var(--danger);
+    box-shadow: 0 0 20px rgba(239,83,80,0.15);
+  }
+
+  .effect-icon { font-size: 1.6rem; margin-bottom: 8px; }
+  .effect-title {
+    font-family: 'Rajdhani', sans-serif; font-size: 1rem; font-weight: 600;
+    color: #ef9a9a; margin-bottom: 4px; letter-spacing: 0.06em;
+  }
+
+  .effect-text { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* ANIMATED STATS */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px; margin-bottom: 30px;
+  }
+
+  .stat-box {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-glow);
+    border-radius: 4px; padding: 20px; text-align: center;
+    backdrop-filter: blur(8px);
+  }
+
+  .stat-num {
+    font-family: 'Rajdhani', sans-serif; font-size: 2.2rem; font-weight: 700;
+    color: var(--accent-cyan); line-height: 1;
+  }
+
+  .stat-unit {
+    font-family: 'Rajdhani', sans-serif; font-size: 0.85rem;
+    color: var(--text-muted); margin-top: 4px; letter-spacing: 0.1em;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; padding: 40px 20px;
+    border-top: 1px solid var(--border-glow);
+    font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.2em;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  /* INTRO PANEL */
+  .intro-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-glow);
+    border-radius: 4px; padding: 30px;
+    margin-bottom: 24px; backdrop-filter: blur(8px);
+    display: grid; grid-template-columns: 1fr 300px; gap: 30px;
+    align-items: center;
+  }
+
+  @media (max-width: 680px) {
+    .intro-panel { grid-template-columns: 1fr; }
+    .ice-types { grid-template-columns: 1fr; }
+  }
+
+  .intro-text {
+    font-size: 0.95rem; line-height: 1.8; color: var(--text-muted);
+    font-weight: 200;
+  }
+
+  .intro-text strong { color: var(--ice-blue); font-weight: 400; }
+
+  .intro-visual { text-align: center; }
+
+  .big-temp {
+    font-family: 'Rajdhani', sans-serif; font-size: 5rem; font-weight: 700;
+    color: var(--cold); line-height: 1;
+    text-shadow: 0 0 40px rgba(79,195,247,0.4);
+  }
+
+  .temp-range-label {
+    font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.15em;
+  }
+
+  /* DROPLET VIS */
+  .droplet-vis {
+    display: flex; align-items: center; gap: 20px;
+    margin-top: 14px; flex-wrap: wrap;
+  }
+
+  .droplet {
+    text-align: center; padding: 10px 16px;
+    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+    border: 1px solid;
+  }
+
+  .droplet-small {
+    border-color: rgba(79,195,247,0.5);
+    background: rgba(79,195,247,0.08);
+    color: var(--cold);
+  }
+
+  .droplet-large {
+    border-color: rgba(100,149,237,0.5);
+    background: rgba(100,149,237,0.08);
+    color: #6495ed;
+  }
+
+  .droplet-label {
+    font-family: 'Rajdhani', sans-serif; font-size: 0.8rem; font-weight: 600;
+  }
+
+  .droplet-sub { font-size: 0.7rem; color: var(--text-muted); }
+
+  /* PROGRESS BARS */
+  .progress-bar {
+    background: rgba(255,255,255,0.06); border-radius: 2px;
+    height: 6px; overflow: hidden; margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, var(--cold), var(--accent-cyan));
+    animation: fillBar 1.5s ease forwards;
+    width: 0;
+  }
+
+  @keyframes fillBar { to { width: var(--target-width); } }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="snowflakes" id="snowflakes"></div>
+
+<div class="content">
+
+  <header class="header">
+    <p class="title-label">Documentazione Tecnica Aeronautica</p>
+    <h1 class="main-title">IMPIANTO ANTIGHIACCIO<br>AEROMOBILI</h1>
+    <p class="subtitle">Sistema di protezione dal ghiaccio · Aircraft Ice Protection System</p>
+    <p style="margin-top:18px; font-family:'Rajdhani',sans-serif; font-size:0.85rem; letter-spacing:0.3em; color:var(--text-muted); text-transform:uppercase; animation: fadeSlideDown 0.8s 0.6s ease forwards; opacity:0;">
+      ✦ &nbsp; Iaquaniello Matteo &nbsp; ✦
+    </p>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="showSection('intro')">❄ Introduzione</button>
+    <button class="tab-btn" onclick="showSection('formazione')">🌡 Formazione</button>
+    <button class="tab-btn" onclick="showSection('zone')">✈ Zone Critiche</button>
+    <button class="tab-btn" onclick="showSection('effetti')">⚠ Effetti Pericolosi</button>
+    <button class="tab-btn" onclick="showSection('sistemi')">🔧 Sistemi</button>
+  </nav>
+
+  <!-- SECTION: INTRO -->
+  <section class="section active" id="section-intro">
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="stat1">-15°C</div>
+        <div class="stat-unit">Temperatura minima<br>zona critica</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">0°C</div>
+        <div class="stat-unit">Temperatura massima<br>zona critica</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">200°C</div>
+        <div class="stat-unit">Aria calda dal<br>compressore</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">90%</div>
+        <div class="stat-unit">Efficienza termica<br>sistema aerotermico</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">80kW</div>
+        <div class="stat-unit">Potenza max<br>sistemi elettrici</div>
+      </div>
+    </div>
+
+    <div class="intro-panel">
+      <div>
+        <h2 class="section-title"><span class="icon">❄</span> Panoramica</h2>
+        <p class="intro-text">
+          L'<strong>impianto antighiaccio</strong> è un sistema critico per la sicurezza degli aeromobili. Riduce il rischio di formazione di ghiaccio su ali, appendici aerodinamiche e prese d'aria dei motori.<br><br>
+          Il ghiaccio si forma per <strong>condensazione e solidificazione del vapore acqueo</strong> sulle superfici o per impatto e congelamento di gocce d'acqua sopraraffreddata.<br><br>
+          I sistemi di protezione si dividono in due categorie fondamentali: <strong>Anti-Icing</strong> (prevenzione) e <strong>De-Icing</strong> (rimozione del ghiaccio già formatosi).
+        </p>
+        <div class="droplet-vis" style="margin-top:20px;">
+          <div class="droplet droplet-small">
+            <div class="droplet-label">&lt; 100 µm</div>
+            <div class="droplet-sub">Cloud droplets</div>
+          </div>
+          <span style="color:var(--text-muted); font-size: 0.8rem;">→ Ghiaccio vetroso o opaco</span>
+          <div class="droplet droplet-large">
+            <div class="droplet-label">&gt; 100 µm</div>
+            <div class="droplet-sub">Rain drops</div>
+          </div>
+          <span style="color:var(--text-muted); font-size: 0.8rem;">→ Ghiaccio vetroso</span>
+        </div>
+      </div>
+      <div class="intro-visual">
+        <div class="big-temp">-15°C<br>→ 0°C</div>
+        <p class="temp-range-label" style="margin-top:10px;">RANGE CRITICO DI FORMAZIONE</p>
+        <div style="margin-top:24px; font-size:3rem; animation: rotate 10s linear infinite; display:inline-block;">❄</div>
+      </div>
+    </div>
+
+    <div class="ice-types">
+      <div class="ice-card ice-vetroso">
+        <span class="ice-crystal">🔷</span>
+        <div class="ice-label">GHIACCIO VETROSO</div>
+        <div class="ice-desc">Formato da droplets &lt;100µm o rain drops &gt;100µm. Struttura trasparente, rigida e compatta. Alta densità, più difficile da rimuovere. Si forma principalmente nel range -5°C / 0°C.</div>
+        <div class="progress-bar"><div class="progress-fill" style="--target-width: 85%;"></div></div>
+      </div>
+      <div class="ice-card ice-opaco">
+        <span class="ice-crystal" style="animation-direction:reverse;">🔸</span>
+        <div class="ice-label" style="color:#b0bec5;">GHIACCIO OPACO</div>
+        <div class="ice-desc">Formato da droplets &lt;100µm. Struttura biancastra, porosa e più fragile. Minore densità. Si forma principalmente nel range -15°C / -5°C. Più facile da rimuovere meccanicamente.</div>
+        <div class="progress-bar"><div class="progress-fill" style="--target-width: 60%; background: linear-gradient(90deg, #90a4ae, #cfd8dc);"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: FORMAZIONE -->
+  <section class="section" id="section-formazione">
+    <h2 class="section-title"><span class="icon">🌡</span> Meccanismo di Formazione del Ghiaccio</h2>
+
+    <div class="temp-gauge-section">
+      <p class="gauge-title">Scala di Temperatura e Zone di Formazione</p>
+      <div style="position:relative; padding-top:28px;">
+        <div class="temp-bar-container">
+          <div class="temp-bar-track"></div>
+          <div class="temp-bar-danger">
+            <span class="danger-label">⚠ ZONA CRITICA</span>
+          </div>
+          <div class="temp-marker" style="left:38%"><span class="temp-label">-15°C</span></div>
+          <div class="temp-marker" style="left:50%"><span class="temp-label">0°C</span></div>
+        </div>
+        <div class="temp-labels">
+          <span>-40°C</span><span>-30°C</span><span>-20°C</span><span>-10°C</span><span>0°C</span><span>+10°C</span><span>+20°C</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">💧</div>
+        <div class="card-title">Condensazione e Solidificazione</div>
+        <div class="card-text">Il vapore acqueo presente nell'aria si condensa sulle superfici fredde dell'aeromobile e solidifica istantaneamente, formando strati di ghiaccio sul bordo d'attacco e sulle superfici esposte.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌧</div>
+        <div class="card-title">Gocce Sopraraffreddate</div>
+        <div class="card-text">Gocce d'acqua in stato liquido a temperature inferiori a 0°C (sopraraffreddate). Al contatto con le superfici dell'aeromobile congelano istantaneamente, formando ghiaccio compatto e trasparente.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌫</div>
+        <div class="card-title">Ghiaccio Brinoso</div>
+        <div class="card-text">Formazione di ghiaccio su superfici bagnate. Si deposita irregolarmente creando protuberanze aerodinamicamente dannose che alterano profondamente il profilo alare e riducono la portanza.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚗️</div>
+        <div class="card-title">Classificazione Dimensionale</div>
+        <div class="card-text">Droplets &lt;100µm tipici delle nubi formano ghiaccio opaco o vetroso. Rain drops &gt;100µm (pioggia vera) generano prevalentemente ghiaccio vetroso a causa della maggiore energia cinetica di impatto.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: ZONE -->
+  <section class="section" id="section-zone">
+    <h2 class="section-title"><span class="icon">✈</span> Zone Critiche del Velivolo</h2>
+
+    <div class="plane-container">
+      <svg class="plane-svg" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
+        <!-- Fuselage -->
+        <ellipse cx="350" cy="160" rx="260" ry="28" fill="rgba(13,34,68,0.9)" stroke="rgba(168,216,240,0.3)" stroke-width="1.5"/>
+        <!-- Wings -->
+        <polygon points="350,148 160,210 160,230 350,180 540,230 540,210" fill="rgba(13,34,68,0.8)" stroke="rgba(168,216,240,0.25)" stroke-width="1"/>
+        <!-- Wing leading edge highlighted -->
+        <line x1="160" y1="210" x2="350" y2="148" stroke="rgba(0,229,255,0.6)" stroke-width="2.5" stroke-dasharray="6,3"/>
+        <line x1="540" y1="210" x2="350" y2="148" stroke="rgba(0,229,255,0.6)" stroke-width="2.5" stroke-dasharray="6,3"/>
+        <!-- Tail horizontal -->
+        <polygon points="100,155 20,180 20,195 100,170" fill="rgba(13,34,68,0.8)" stroke="rgba(168,216,240,0.2)" stroke-width="1"/>
+        <polygon points="100,165 20,140 20,125 100,152" fill="rgba(13,34,68,0.8)" stroke="rgba(168,216,240,0.2)" stroke-width="1"/>
+        <!-- Tail leading edge -->
+        <line x1="20" y1="180" x2="100" y2="155" stroke="rgba(0,229,255,0.5)" stroke-width="2" stroke-dasharray="4,3"/>
+        <!-- Nose -->
+        <path d="M610,155 Q680,160 610,165" fill="none" stroke="rgba(0,229,255,0.7)" stroke-width="3"/>
+        <!-- Engines -->
+        <ellipse cx="255" cy="215" rx="25" ry="10" fill="rgba(8,20,50,0.95)" stroke="rgba(0,229,255,0.4)" stroke-width="1.5"/>
+        <ellipse cx="445" cy="215" rx="25" ry="10" fill="rgba(8,20,50,0.95)" stroke="rgba(0,229,255,0.4)" stroke-width="1.5"/>
+
+        <!-- Hotspot: Bordo Attacco Ali -->
+        <g class="hotspot" onclick="showZoneInfo('ali')">
+          <circle cx="310" cy="148" r="11" fill="rgba(0,229,255,0.15)" stroke="var(--accent-cyan)" stroke-width="1.5"/>
+          <text x="310" y="153" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="11" fill="var(--accent-cyan)" font-weight="700">1</text>
+          <text x="310" y="132" text-anchor="middle" class="hotspot-label">Bordo Attacco</text>
+        </g>
+
+        <!-- Hotspot: Prese d'aria -->
+        <g class="hotspot" onclick="showZoneInfo('prese')">
+          <circle cx="255" cy="204" r="11" fill="rgba(255,215,0,0.12)" stroke="var(--accent-yellow)" stroke-width="1.5"/>
+          <text x="255" y="209" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="11" fill="var(--accent-yellow)" font-weight="700">2</text>
+          <text x="218" y="196" text-anchor="middle" class="hotspot-label" fill="var(--accent-yellow)">Prese d'Aria</text>
+        </g>
+
+        <g class="hotspot" onclick="showZoneInfo('prese')">
+          <circle cx="445" cy="204" r="11" fill="rgba(255,215,0,0.12)" stroke="var(--accent-yellow)" stroke-width="1.5"/>
+          <text x="445" y="209" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="11" fill="var(--accent-yellow)" font-weight="700">2</text>
+        </g>
+
+        <!-- Hotspot: Pitot -->
+        <g class="hotspot" onclick="showZoneInfo('pitot')">
+          <circle cx="600" cy="145" r="11" fill="rgba(255,107,53,0.15)" stroke="var(--accent-orange)" stroke-width="1.5"/>
+          <text x="600" y="150" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="11" fill="var(--accent-orange)" font-weight="700">3</text>
+          <text x="640" y="136" text-anchor="middle" class="hotspot-label" fill="var(--accent-orange)">Pitot/Sonde</text>
+        </g>
+
+        <!-- Hotspot: Piani coda -->
+        <g class="hotspot" onclick="showZoneInfo('coda')">
+          <circle cx="60" cy="162" r="11" fill="rgba(0,229,255,0.12)" stroke="var(--accent-cyan)" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <text x="60" y="167" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="11" fill="var(--accent-cyan)" font-weight="700">4</text>
+          <text x="45" y="148" text-anchor="middle" class="hotspot-label">Piani di Coda</text>
+        </g>
+
+        <!-- Legend pulse ring -->
+        <circle cx="310" cy="148" r="18" fill="none" stroke="rgba(0,229,255,0.25)" stroke-width="1">
+          <animate attributeName="r" from="11" to="22" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" from="0.5" to="0" dur="2s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+      <p style="color:var(--text-muted); font-size:0.78rem; margin-top:10px; font-family: Rajdhani, sans-serif; letter-spacing:0.1em;">
+        CLICCA SUI PUNTI NUMERATI PER DETTAGLI
+      </p>
+    </div>
+
+    <div id="zone-info" style="display:none;" class="card" style="margin-bottom:20px;"></div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🛩</div>
+        <div class="card-title">Ali e Bordo d'Attacco</div>
+        <div class="card-text">Prima superficie di impatto con l'aria e le gocce sopraraffreddate. La formazione di ghiaccio altera profondamente il profilo aerodinamico, riducendo la portanza e aumentando la resistenza.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔄</div>
+        <div class="card-title">Superfici di Controllo</div>
+        <div class="card-text">Alettoni, elevatori e timone di direzione. Il ghiaccio può bloccare o limitare il movimento, compromettendo la capacità di manovra e il controllo direzionale dell'aeromobile.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌀</div>
+        <div class="card-title">Eliche e Rotori</div>
+        <div class="card-text">Formazione di ghiaccio asimmetrica sulle pale genera squilibrio dinamico con forti vibrazioni. Particolare criticità per elicotteri dove il rotore principale è la superficie portante primaria.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🚀</div>
+        <div class="card-title">Prese d'Aria Motori</div>
+        <div class="card-text">Il ghiaccio può parzialmente o completamente ostruire la sezione di flusso dell'aria verso il compressore, riducendo drammaticamente la spinta o causando stallo del compressore.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📡</div>
+        <div class="card-title">Pitot, Sonde e Antenne</div>
+        <div class="card-text">Il tubo di Pitot misura la velocità dell'aria. Il congelamento causa letture errate di velocità e altitudine. Le sonde di temperatura e le antenne radio possono essere compromesse o danneggiate.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: EFFETTI -->
+  <section class="section" id="section-effetti">
+    <h2 class="section-title"><span class="icon">⚠</span> Effetti Pericolosi della Formazione di Ghiaccio</h2>
+
+    <div class="effects-grid">
+      <div class="effect-item">
+        <div class="effect-icon">📉</div>
+        <div class="effect-title">Riduzione della Portanza</div>
+        <div class="effect-text">La deformazione del profilo alare causata dal ghiaccio riduce drasticamente la portanza generata dall'ala, aumentando la velocità di stallo e riducendo il margine di sicurezza operativo.</div>
+      </div>
+      <div class="effect-item">
+        <div class="effect-icon">🛑</div>
+        <div class="effect-title">Stallo Improvviso</div>
+        <div class="effect-text">Perdita brusca di portanza ad angoli di attacco normalmente sicuri. Il ghiaccio altera il flusso laminare, anticipando la separazione dello strato limite con conseguenze potenzialmente catastrofiche.</div>
+      </div>
+      <div class="effect-item">
+        <div class="effect-icon">⚡</div>
+        <div class="effect-title">Aumento della Resistenza</div>
+        <div class="effect-text">Il ghiaccio aumenta significativamente la resistenza aerodinamica, richiedendo maggior potenza per mantenere la stessa velocità, con elevato consumo di carburante e riduzione dell'autonomia.</div>
+      </div>
+      <div class="effect-item">
+        <div class="effect-icon">🔒</div>
+        <div class="effect-title">Blocco Superfici di Controllo</div>
+        <div class="effect-text">La formazione di ghiaccio sulle cerniere e nei meccanismi delle superfici mobili può impedire il movimento degli organi di controllo, causando perdita della controllabilità dell'aeromobile.</div>
+      </div>
+      <div class="effect-item">
+        <div class="effect-icon">📳</div>
+        <div class="effect-title">Squilibrio delle Eliche</div>
+        <div class="effect-text">Depositi asimmetrici di ghiaccio sulle pale causano squilibrio dinamico con vibrazioni intense trasmesse alla struttura. Può causare danni alle pale, al riduttore e ai supporti motore.</div>
+      </div>
+      <div class="effect-item">
+        <div class="effect-icon">💥</div>
+        <div class="effect-title">Danni da Impatto</div>
+        <div class="effect-text">Lastre di ghiaccio che si distaccano durante il volo possono colpire fusoliera, motori e superfici. Frammenti ingeriti dal motore possono causare danni severi alle pale del compressore.</div>
+      </div>
+      <div class="effect-item">
+        <div class="effect-icon">📊</div>
+        <div class="effect-title">Strumentazione Errata</div>
+        <div class="effect-text">Il congelamento del tubo di Pitot fornisce indicazioni false di velocità. Il pilota può operare in condizioni critiche senza saperlo. Causa nota di numerosi incidenti gravi.</div>
+      </div>
+      <div class="effect-item">
+        <div class="effect-icon">🚨</div>
+        <div class="effect-title">Malfunzionamento Motori</div>
+        <div class="effect-text">Ostruzione parziale delle prese d'aria riduce il flusso verso il compressore. In casi estremi può causare stallo del compressore, flameout o malfunzionamento dei sistemi di controllo del motore.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: SISTEMI -->
+  <section class="section" id="section-sistemi">
+    <h2 class="section-title"><span class="icon">🔧</span> Sistemi Anti-Icing e De-Icing</h2>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:24px;">
+      <div class="card" style="border-color:rgba(38,166,154,0.4);">
+        <div class="card-icon">🛡</div>
+        <div class="card-title" style="color:var(--safe);">ANTI-ICING — Prevenzione</div>
+        <div class="card-text">Sistemi attivi che impediscono la formazione del ghiaccio riscaldando le superfici critiche. Richiedono energia continua ma garantiscono massima protezione.</div>
+      </div>
+      <div class="card" style="border-color:rgba(255,107,53,0.4);">
+        <div class="card-icon">🔨</div>
+        <div class="card-title" style="color:var(--accent-orange);">DE-ICING — Rimozione</div>
+        <div class="card-text">Sistemi che rimuovono il ghiaccio già formatosi. Più efficienti energeticamente ma intervengono solo dopo la formazione, richiedendo monitoraggio costante.</div>
+      </div>
+    </div>
+
+    <div class="systems-list">
+      <div class="system-item" onclick="toggleSystem(this)">
+        <div class="system-num">01</div>
+        <div>
+          <div class="system-name">Sistema Aerotermico (Hot Air Bleed)</div>
+          <div class="system-desc">Utilizza aria calda estratta dal compressore del motore (circa 200°C, 9000 kcal/m²h) e la distribuisce attraverso canali interni al bordo d'attacco. Efficienza termica ~90%. Usato principalmente su ali, piani di coda e prese d'aria.</div>
+          <span class="system-badge badge-prevention">Anti-Icing</span>
+        </div>
+      </div>
+      <div class="system-item" onclick="toggleSystem(this)">
+        <div class="system-num">02</div>
+        <div>
+          <div class="system-name">Riscaldamento Resistivo Elettrico</div>
+          <div class="system-desc">Elementi elettrici resistivi integrati nelle superfici riscaldano direttamente il bordo d'attacco. Potenza: 10-80 kW secondo la superficie da proteggere (25 kW/m² per piccole superfici). Ideale per parabrezza, pitot e sonde.</div>
+          <span class="system-badge badge-prevention">Anti-Icing</span>
+        </div>
+      </div>
+      <div class="system-item" onclick="toggleSystem(this)">
+        <div class="system-num">03</div>
+        <div>
+          <div class="system-name">Trattamento Chimico (Soluzioni Glicol)</div>
+          <div class="system-desc">Applicazione a terra di soluzioni glicoliche (Tipo I, II, III, IV) con specifici "Hold Over Time" dipendenti da temperatura e tipo di precipitazione. Il Tipo IV offre la maggiore durata d'effetto in condizioni di neve e ghiaccio.</div>
+          <span class="system-badge badge-prevention">Anti-Icing Ground</span>
+        </div>
+      </div>
+      <div class="system-item" onclick="toggleSystem(this)">
+        <div class="system-num">04</div>
+        <div>
+          <div class="system-name">Guaine Pneumatiche (Pneumatic Boots)</div>
+          <div class="system-desc">Guaine in gomma gonfiabili montate sul bordo d'attacco. In condizioni normali sono deflate. Cicli di gonfiaggio/sgonfiaggio rapidi rompono meccanicamente il ghiaccio accumulato. Economiche e affidabili per aeromobili ad elica.</div>
+          <span class="system-badge badge-removal">De-Icing</span>
+        </div>
+      </div>
+      <div class="system-item" onclick="toggleSystem(this)">
+        <div class="system-num">05</div>
+        <div>
+          <div class="system-name">Griglie Elettriche Cicliche (Electric Grids)</div>
+          <div class="system-desc">Reticolo di resistenze elettriche che opera con cicli di attivazione/disattivazione alternati. Scalda ciclicamente diverse zone del bordo d'attacco per staccare le lastre di ghiaccio. Potenza: 10-80 kW con intervalli di attivazione gestiti elettronicamente.</div>
+          <span class="system-badge badge-removal">De-Icing</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  IMPIANTO ANTIGHIACCIO AEROMOBILI &nbsp;·&nbsp; DOCUMENTAZIONE TECNICA &nbsp;·&nbsp; AVIATION SAFETY
+</footer>
+
+<script>
+// Snowflakes
+const container = document.getElementById('snowflakes');
+for (let i = 0; i < 40; i++) {
+  const sf = document.createElement('div');
+  sf.className = 'snowflake';
+  sf.textContent = ['❄','❅','❆','·','*'][Math.floor(Math.random()*5)];
+  sf.style.cssText = `
+    left: ${Math.random()*100}%;
+    font-size: ${0.6 + Math.random()*1}em;
+    animation-duration: ${6 + Math.random()*12}s;
+    animation-delay: ${-Math.random()*15}s;
+  `;
+  container.appendChild(sf);
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggleSystem(el) {
+  el.classList.toggle('active');
+}
+
+const zoneData = {
+  ali: { title: '🛩 Ali e Bordo d\'Attacco', text: 'Prima superficie esposta al flusso d\'aria. La formazione di ghiaccio anche sottile (1-2mm) può ridurre la portanza del 30% e aumentare la velocità di stallo. È la zona a massima priorità di protezione.' },
+  prese: { title: '🚀 Prese d\'Aria Motori', text: 'Ostruzione critica per la sopravvivenza del motore. Il ghiaccio riduce il flusso d\'aria al compressore, causando perdita di spinta, stallo del compressore o flameout. I sistemi anti-icing operano continuamente in volo IFR.' },
+  pitot: { title: '📡 Pitot, Sonde e Antenne', text: 'Il tubo di Pitot è la fonte primaria di dati di velocità. Il suo congelamento fornisce indicazioni errate all\'ADC con implicazioni gravi per FBW e TCAS. Il riscaldamento elettrico è sempre attivo in volo.' },
+  coda: { title: '✈ Piani di Coda e Superfici Mobili', text: 'Il piano orizzontale è spesso più a rischio delle ali in condizioni di ghiaccio a quota. La formazione sul piano orizzontale può causare stallo del piano di coda, più insidioso dello stallo alare.' }
+};
+
+function showZoneInfo(zone) {
+  const info = zoneData[zone];
+  const el = document.getElementById('zone-info');
+  el.style.display = 'block';
+  el.innerHTML = `<div class="card-title" style="color:var(--accent-cyan);margin-bottom:8px;">${info.title}</div><div class="card-text">${info.text}</div>`;
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Animate progress bars on scroll/visibility
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.progress-fill').forEach(bar => {
+        bar.style.width = bar.style.getPropertyValue('--target-width') || '0';
+      });
+    }
+  });
+});
+
+document.querySelectorAll('.ice-card').forEach(c => observer.observe(c));
+</script>
+</body>
+</html>
